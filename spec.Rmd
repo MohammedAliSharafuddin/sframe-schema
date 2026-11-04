@@ -182,6 +182,12 @@ draft relied on. The `full` profile remains unvalidated against a real
 five-layer object, because layers 3 to 5 are not implemented; those arrive
 with surveyframe 0.6 (renumbered 2026-08-19 from the former 0.9).
 
+v0.3-draft, 2026-11-04. The `instrument` profile gains the optional `study`
+field, the plan block `objective` and the `hypotheses` shape (Section 1.3),
+checked against real surveyframe 0.4.3 output. A minor version under SemVer:
+every field added is optional, and every file surveyframe has written stays
+valid. `sframe_format` stays `1.0`.
+
 Before 1.0:
 
 - Validate the `full` profile against real surveyframe 0.6 output, not
