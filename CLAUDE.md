@@ -1,7 +1,7 @@
 # CLAUDE.md -- sframe-schema
 
 This repository holds the standalone `.sframe` JSON Schema and the Derivative
-Citation Model it defines. It is independently versioned (SemVer, decoupled
+Citation Model it defines. It is independently versioned (SemVer from 1.0, decoupled
 from the surveyframe R package) so third-party tooling in any language can
 depend on the schema without depending on R.
 

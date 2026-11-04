@@ -44,7 +44,9 @@ version number should track schema stability, not package features.
   the `hypotheses` shape is documented: a text `null`, a text `alternative`
   or both, or `null`.
 - No field became required. All 26 `.sframe` files tracked in surveyframe and
-  this repository's example stay valid.
+  this repository's example stay valid. `analysis_plan` entries must now be
+  objects, so a draft-era file with free-text plan entries fails (see the
+  version policy in spec Section 6).
 
 ### Instrument profile changes, 2026-10-01
 
