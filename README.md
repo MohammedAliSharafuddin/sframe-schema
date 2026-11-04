@@ -34,6 +34,18 @@ This repository is decoupled from surveyframe's own release cycle on purpose:
 the schema should be usable by tooling in any language, not only R, and its
 version number should track schema stability, not package features.
 
+### Instrument profile changes, 2026-11-04 (v0.3-draft)
+
+- `study` added, for surveyframe 0.4.3: the problem statement, the
+  objectives with ids, and the sampling plan (population, method from a
+  fixed list, `method_other` for an `other` method, planned n). Never shown
+  to respondents, and inside the hash.
+- Plan blocks gain `objective`, the id of the objective a block serves, and
+  the `hypotheses` shape is documented: a text `null`, a text `alternative`
+  or both, or `null`.
+- No field became required. All 26 `.sframe` files tracked in surveyframe and
+  this repository's example stay valid.
+
 ### Instrument profile changes, 2026-10-01
 
 - `references` added, for surveyframe 0.4.3: the works an instrument cites,
