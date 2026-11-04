@@ -7,7 +7,7 @@ depend on the schema without depending on R.
 
 ---
 
-## Status: v0.1-draft (not stable)
+## Status: v0.3-draft (not stable)
 
 Created 2026-07-14 as a dated placeholder to establish a public reference
 point for the schema's identity and naming, ahead of the chained provenance

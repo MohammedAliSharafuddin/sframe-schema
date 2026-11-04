@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: >-
   If you use this schema, cite it as below. Do not cite this repository as a
-  stable standard before the 1.0 tag exists (current status: v0.1-draft).
+  stable standard before the 1.0 tag exists (current status: v0.3-draft).
 title: "sframe-schema: A JSON Schema and Derivative Citation Model for Tamper-Evident Survey Instruments"
 type: software
 version: 0.3-draft

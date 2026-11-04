@@ -1,11 +1,11 @@
 ---
-title: "The .sframe Schema: Specification v0.1-draft"
+title: "The .sframe Schema: Specification v0.3-draft"
 author: "Mohammed Ali Sharafuddin"
 date: "2026-07-14"
 output: html_document
 ---
 
-**Status: v0.1-draft. Not a stable standard.** This document specifies the
+**Status: v0.3-draft. Not a stable standard.** This document specifies the
 `.sframe` JSON Schema and its Derivative Citation Model. It is
 language-agnostic: the schema and the algorithm below are implemented in R by
 the surveyframe package, but nothing in this specification requires R, and the

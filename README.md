@@ -1,6 +1,6 @@
 # sframe-schema
 
-**Status: `v0.1-draft`, not stable. Do not treat as a frozen standard.**
+**Status: `v0.3-draft`, not stable. Do not treat as a frozen standard.**
 
 ## Conformance profiles (added 2026-08-22)
 
