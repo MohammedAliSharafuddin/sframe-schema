@@ -34,6 +34,20 @@ This repository is decoupled from surveyframe's own release cycle on purpose:
 the schema should be usable by tooling in any language, not only R, and its
 version number should track schema stability, not package features.
 
+### Instrument profile changes, 2026-11-14 (v0.3-draft)
+
+- `hash` describes the hash surveyframe 0.4.3 writes: SHA-256 over the file
+  with `hash.value` empty, in RFC 8785, the JSON Canonicalization Scheme.
+  The old text said only that keys sort alphabetically.
+- `hash.canonical` added, optional, and only `"rfc8785"` is allowed. It names
+  the canonical form, sits inside the hash, and is absent from files written
+  before 0.4.3, which keep their older forms and still conform.
+- The `amendments` content hashes are taken in the same form as `hash`.
+- No field became required. All 34 `.sframe` files tracked in surveyframe and
+  this repository's example stay valid, except the 2 surveyframe test
+  fixtures written to carry an unknown `canonical`, which the package refuses
+  too.
+
 ### Instrument profile changes, 2026-11-04 (v0.3-draft)
 
 - `study` added, for surveyframe 0.4.3: the problem statement, the
