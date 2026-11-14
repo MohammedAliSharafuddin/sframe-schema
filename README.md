@@ -43,6 +43,10 @@ version number should track schema stability, not package features.
   the canonical form, sits inside the hash, and is absent from files written
   before 0.4.3, which keep their older forms and still conform.
 - The `amendments` content hashes are taken in the same form as `hash`.
+- `study.preregistration` added, optional: `exclusion_rules`, `stopping_rule`,
+  `primary_outcomes`, `secondary_outcomes`, `multiplicity` and
+  `contingency`, each a non-blank text, any of them absent, and no other
+  key. Inside the hash, as the rest of the study is.
 - No field became required. All 34 `.sframe` files tracked in surveyframe and
   this repository's example stay valid, except the 2 surveyframe test
   fixtures written to carry an unknown `canonical`, which the package refuses
