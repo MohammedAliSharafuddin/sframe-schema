@@ -84,10 +84,12 @@ version number should track schema stability, not package features.
 An `.sframe` instrument is never assigned its own DOI. Its identity is a
 chained SHA-256 manifest hash covering five lifecycle layers (instrument,
 version/pre-registration, response, analysis and reporting, and a verification
-manifest). The manifest hash is a Merkle-style chain — each layer's hash
-depends on the content and hash of the layer before it — so it proves not just
-that all five layers exist and are unmodified, but that they occurred in the
-declared order. Citations generated from an `.sframe` object carry that hash,
+manifest). The manifest hash is a hash chain: each layer's hash depends on the
+content and hash of the layer before it, so changing any layer, or their
+order, breaks every hash after it. The chain shows that the layers are as they
+were when last sealed. It does not show when they were sealed: anyone with the
+file can edit it and seal it again. A time-stamped deposit of the hash before
+data collection, such as an OSF registration, is what shows precedence. Citations generated from an `.sframe` object carry that hash,
 not a DOI; the only DOI in any generated citation belongs to the parent
 surveyframe package. See `spec.Rmd` for the full field-by-field specification
 and the chain algorithm.

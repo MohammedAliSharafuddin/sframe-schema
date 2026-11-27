@@ -112,10 +112,7 @@ of a previous hash. This is a **chain**, not an independently-hashed set: the
 Layer 5 hash is therefore sensitive to the order in which the prior four
 layers occurred, not only to their content. An earlier design computed the
 Layer 5 hash as `SHA256(sort(layer_hashes))`, which discarded ordering
-information; this specification corrects that (see
-`portfolio-planner/development_instructions/07_v08_v09_implementation.md` in
-the wider surveyframe ecosystem for the implementation history, not required
-reading to use this schema).
+information; this specification corrects that.
 
 An object with fewer than five layers present is still schema-valid. It is
 simply not fully citable (see `bibliographic.lifecycle_stage` below).
