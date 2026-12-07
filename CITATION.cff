@@ -5,7 +5,7 @@ message: >-
 title: "sframe-schema: A JSON Schema and Derivative Citation Model for Tamper-Evident Survey Instruments"
 type: software
 version: 0.3-draft
-date-released: "2026-11-04"
+date-released: "2026-12-07"
 authors:
   - family-names: Sharafuddin
     given-names: "Mohammed Ali"
@@ -25,7 +25,7 @@ preferred-citation:
       given-names: "Mohammed Ali"
       orcid: "https://orcid.org/0000-0001-5247-2964"
   version: 0.3-draft
-  date-released: "2026-11-04"
+  date-released: "2026-12-07"
 references:
   - type: preprint
     title: "Social Science Research 6.0: A Proof-of-Integrity Framework for Tamper-Evident Survey Instruments Using an Open-Source R Package"

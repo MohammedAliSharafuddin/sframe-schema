@@ -34,6 +34,14 @@ This repository is decoupled from surveyframe's own release cycle on purpose:
 the schema should be usable by tooling in any language, not only R, and its
 version number should track schema stability, not package features.
 
+### Checked against surveyframe 0.4.3 on CRAN, 2026-12-07
+
+surveyframe 0.4.3 was published on CRAN on 7 December 2026. The `.sframe`
+files its 28 demos write all validate against the `instrument` profile, and
+every top-level field they carry is described here. `examples/` gains a real
+0.4.3 file and its responses. The schema text is otherwise unchanged from the
+2026-11-14 entry below.
+
 ### Instrument profile changes, 2026-11-14 (v0.3-draft)
 
 - `hash` describes the hash surveyframe 0.4.3 writes: SHA-256 over the file

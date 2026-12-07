@@ -15,18 +15,17 @@ and the reference validator, not to represent a real study.
 Regenerate or extend these with `python3 -c` / any SHA-256 tool following the
 chain algorithm in `spec.Rmd` Section 2: `hash = SHA256(content + previous_hash)`.
 
-Before the MethodsX submission, these placeholders must be replaced with
-hashes from a real run against the shipped surveyframe v0.9, the same
-discipline the SSR 6.0 preprint followed (see
-`ssr60-integrity-framework/CLAUDE.md`: "SHA-256 hash values in the manuscript
-must come from the actual demo script output, not invented").
+No implementation writes the five-layer `full` profile yet, so these files
+stay illustrations until one does.
 
-## Instrument profile (added 2026-08-22)
+## Instrument profile (added 2026-08-22, 0.4.3 files added 2026-12-07)
 
 | File | What it is |
 |---|---|
 | `instrument_profile_surveyframe_040.sframe` | Real output from surveyframe 0.4.0's `write_sframe()`. Validates against the `instrument` profile. Not synthetic. |
 | `instrument_profile_surveyframe_040_responses.csv` | The matching response data, 80 rows. |
+| `instrument_profile_surveyframe_043.sframe` | Real output from surveyframe 0.4.3's `write_sframe()` (the package's `first_survey` demo), with the 0.4.3 fields: `study`, plan blocks linked to objectives, and the RFC 8785 hash. Validates against the `instrument` profile. Not synthetic. |
+| `instrument_profile_surveyframe_043_responses.csv` | The matching response data, 55 rows. The 2 display items (`section_break`, `text_block`) collect no answer and have no column. |
 
 A `.sframe` carries the instrument only, never the responses. The two files
 join on column id: every `items[].id` in the instrument is a column in the

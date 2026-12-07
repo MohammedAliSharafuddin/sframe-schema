@@ -111,7 +111,7 @@
     "checks": { "type": "array" },
     "analysis_plan": {
       "type": "array",
-      "description": "Pre-declared analyses. Present here is what makes the file a pre-registration rather than a description.",
+      "description": "Pre-declared analyses. Present here is what makes the file a declared analysis plan rather than a description of an instrument.",
       "items": {
         "type": "object",
         "properties": {
