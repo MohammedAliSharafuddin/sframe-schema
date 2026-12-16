@@ -1,6 +1,6 @@
 # sframe-schema
 
-**Status: `v0.3-draft`, not stable. Do not treat as a frozen standard.**
+**Status: `v0.4-draft`, not stable. Do not treat as a frozen standard.**
 
 ## Conformance profiles (added 2026-08-22)
 
@@ -41,6 +41,18 @@ files its 28 demos write all validate against the `instrument` profile, and
 every top-level field they carry is described here. `examples/` gains a real
 0.4.3 file and its responses. The schema text is otherwise unchanged from the
 2026-11-14 entry below.
+
+### Instrument profile changes, 2026-12-16 (v0.4-draft)
+
+- An author entry in `meta.authors` may carry `credit_roles`, optional: an
+  array of CRediT role ids (Contributor Roles Taxonomy, ANSI/NISO
+  Z39.104-2022), each once, from `conceptualization`, `data_curation`,
+  `formal_analysis`, `funding_acquisition`, `investigation`, `methodology`,
+  `project_administration`, `resources`, `software`, `supervision`,
+  `validation`, `visualization`, `writing_original_draft` and
+  `writing_review_editing`. Inside the hash, as the rest of `meta` is.
+  surveyframe 0.4.4 writes it.
+- No field became required, and no file valid under v0.3-draft fails.
 
 ### Instrument profile changes, 2026-11-14 (v0.3-draft)
 

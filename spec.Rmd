@@ -1,11 +1,11 @@
 ---
-title: "The .sframe Schema: Specification v0.3-draft"
+title: "The .sframe Schema: Specification v0.4-draft"
 author: "Mohammed Ali Sharafuddin"
 date: "2026-07-14"
 output: html_document
 ---
 
-**Status: v0.3-draft. Not a stable standard.** This document specifies the
+**Status: v0.4-draft. Not a stable standard.** This document specifies the
 `.sframe` JSON Schema and its Derivative Citation Model. It is
 language-agnostic: the schema and the algorithm below are implemented in R by
 the surveyframe package, but nothing in this specification requires R, and the
@@ -160,6 +160,8 @@ DDI Codebook/DDI-Lifecycle and CodeMeta crosswalk tools before 1.0.
 1. `sframe_schema_version` must match the schema version in use
    (`full` profile only; the `instrument` profile uses `sframe_format`).
 2. `meta.author[].orcid`, if present, must match the ORCID checksum pattern.
+   `meta.author[].credit_roles`, if present, must list CRediT role ids, each
+   once.
 3. Each present entry under `layers` must have `hash` matching `^[0-9a-f]{64}$`.
 4. Layer chaining: for any two adjacent present layers (in the fixed order
    instrument -> version -> response -> analysis_reporting ->
@@ -182,6 +184,10 @@ with surveyframe 0.6 (renumbered 2026-08-19 from the former 0.9).
 v0.3-draft, 2026-11-04. The `instrument` profile gains the optional `study`
 field, the plan block `objective` and the `hypotheses` shape (Section 1.3),
 checked against real surveyframe 0.4.3 output. `sframe_format` stays `1.0`.
+
+v0.4-draft, 2026-12-16. An author entry may carry `credit_roles`, the
+author's CRediT roles (ANSI/NISO Z39.104-2022) as role ids. Optional, so
+every v0.3-draft file still conforms. `sframe_format` stays `1.0`.
 
 Version policy before 1.0: a draft may tighten the profile, so a file that
 met an earlier draft can fail a later one. This draft does so: `analysis_plan`
