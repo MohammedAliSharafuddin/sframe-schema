@@ -1,11 +1,11 @@
 ---
-title: "The .sframe Schema: Specification v0.4-draft"
+title: "The .sframe Schema: Specification v0.5-draft"
 author: "Mohammed Ali Sharafuddin"
 date: "2026-07-14"
 output: html_document
 ---
 
-**Status: v0.4-draft. Not a stable standard.** This document specifies the
+**Status: v0.5-draft. Not a stable standard.** This document specifies the
 `.sframe` JSON Schema and its Derivative Citation Model. It is
 language-agnostic: the schema and the algorithm below are implemented in R by
 the surveyframe package, but nothing in this specification requires R, and the
@@ -32,7 +32,7 @@ conformant if it satisfies either.
 
 | Profile | Schema file | Covers | Status |
 |---|---|---|---|
-| `instrument` | `schema/sframe-instrument.schema.json` | Layer 1 and the verification hash, serialised flat rather than nested under `layers` | implemented, surveyframe 0.4.0, extended for 0.4.3 and 0.4.4 |
+| `instrument` | `schema/sframe-instrument.schema.json` | Layer 1 and the verification hash, serialised flat rather than nested under `layers` | implemented, surveyframe 0.4.0, extended for 0.4.3 and 0.4.4, with the 1 field 0.5 adds |
 | `full` | `schema/sframe.schema.json` | The complete five-layer chain of Section 2 | target, written by no implementation yet |
 
 The profiles exist because the two were previously out of step. The reference
@@ -111,6 +111,30 @@ columns. A scale may score matrix rows, listing each by that column name in
 
 1 rule sits outside JSON Schema and is checked by surveyframe's
 `validate_sframe()`: each key of `row_labels` names a row of its item.
+
+### 1.5 Higher-order constructs (instrument profile)
+
+Added 2026-12-23, for surveyframe 0.5, which is not released. A construct in
+`models[].measurement.constructs` is measured by items, listed in `items`, or
+by other constructs of the same model, listed in `constructs`:
+
+```json
+{ "id": "experience", "mode": "composite", "items": [],
+  "constructs": ["content_quality", "satisfaction"] }
+```
+
+`constructs` holds 2 or more ids and is present only on a higher-order
+construct, so a model without one hashes as it did before the field existed.
+These rules sit outside JSON Schema and are checked by surveyframe's
+`validate_sframe()`:
+
+- each id names a construct of the same model
+- a construct lists items or constructs, never both
+- no construct is measured by itself, directly or through others
+- no structural path starts or ends at a lower-order construct
+- a `cfa` or `cb_sem` model needs 3 or more lower-order constructs and a
+  reflective higher-order construct
+- a `pls_sem` model takes 1 higher order
 
 ## 2. The five-layer chain
 
@@ -210,6 +234,10 @@ author's CRediT roles (ANSI/NISO Z39.104-2022) as role ids. Extended
 2026-12-23 with `row_labels` and `matrix_style` for matrix items (Section
 1.4), checked against output from the surveyframe 0.4.4 development version.
 All are optional. `sframe_format` stays `1.0`.
+
+v0.5-draft, 2026-12-23. A model's construct may carry `constructs`, its
+lower-order constructs (Section 1.5), checked against output from the
+surveyframe 0.5 development version. Optional. `sframe_format` stays `1.0`.
 
 Version policy before 1.0: a draft may tighten the profile, so a file that
 met an earlier draft can fail a later one. v0.3-draft did so:
