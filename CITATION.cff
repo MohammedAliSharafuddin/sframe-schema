@@ -1,10 +1,10 @@
 cff-version: 1.2.0
 message: >-
   If you use this schema, cite it as below. Do not cite this repository as a
-  stable standard before the 1.0 tag exists (current status: v0.5-draft).
+  stable standard before the 1.0 tag exists (current status: v0.6-draft).
 title: "sframe-schema: A JSON Schema and Derivative Citation Model for Tamper-Evident Survey Instruments"
 type: software
-version: 0.5-draft
+version: 0.6-draft
 date-released: "2026-12-07"
 authors:
   - family-names: Sharafuddin
@@ -24,7 +24,7 @@ preferred-citation:
     - family-names: Sharafuddin
       given-names: "Mohammed Ali"
       orcid: "https://orcid.org/0000-0001-5247-2964"
-  version: 0.5-draft
+  version: 0.6-draft
   date-released: "2026-12-07"
 references:
   - type: preprint
@@ -38,4 +38,4 @@ references:
     authors:
       - family-names: Sharafuddin
         given-names: "Mohammed Ali"
-    notes: "Reference implementation. This schema documents surveyframe's .sframe object and is not a dependency of it. The instrument profile matches surveyframe 0.4.4 output and describes the field its unreleased 0.5 adds."
+    notes: "Reference implementation. This schema documents surveyframe's .sframe object and is not a dependency of it. The instrument profile matches surveyframe 0.4.4 output and describes the field its unreleased 0.5 adds. Separate schemas describe the study bundle of its unreleased 0.6."

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/MohammedAliSharafuddin/sframe-schema/schema/sframe-ai-log.schema.json",
+  "title": "surveyframe AI-disclosure ledger",
+  "description": "DRAFT, for surveyframe 0.6, which is not released. The ai_log.json of a study bundle: 1 entry for each use of a generative AI tool in a study, in time order. An empty ledger states that none was used.",
+  "type": "object",
+  "required": ["ledger", "ledger_version", "declaration", "entries"],
+  "properties": {
+    "ledger": { "const": "surveyframe AI-disclosure ledger" },
+    "ledger_version": { "const": 1 },
+    "declaration": { "type": "string", "pattern": "\\S", "description": "The ledger worded as the statement journals ask authors to make." },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["use", "model", "action", "accepted", "edited", "time"],
+        "properties": {
+          "use": { "enum": ["questionnaire", "translation", "coding", "analysis", "writing", "editing", "literature", "other"], "description": "What the tool was used for. coding is the coding of open answers." },
+          "model": { "type": "string", "pattern": "\\S", "description": "The tool or model, as its provider names it." },
+          "action": { "type": "string", "pattern": "\\S", "description": "What was asked of it." },
+          "accepted": { "type": "boolean", "description": "Whether its output was kept." },
+          "edited": { "type": "boolean", "description": "Whether a person changed the output before it was kept." },
+          "time": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$", "description": "When it was used, in UTC." }
+        }
+      }
+    }
+  }
+}

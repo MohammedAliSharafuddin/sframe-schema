@@ -1,6 +1,6 @@
 # sframe-schema
 
-**Status: `v0.5-draft`, not stable. Do not treat as a frozen standard.**
+**Status: `v0.6-draft`, not stable. Do not treat as a frozen standard.**
 
 ## Conformance profiles (added 2026-08-22)
 
@@ -20,6 +20,11 @@ real file the reference implementation produced**, on `sframe_schema_version`,
 `layers` and `meta.author`. The five-layer model is the target and is not
 being abandoned. The instrument profile records what is actually shipping, so
 a consumer can implement against something real today.
+
+surveyframe 0.6, which is not released, adds a study bundle around the
+`.sframe` file. A bundle is not an `.sframe` file and conforms to neither
+profile. Its files have schemas of their own, listed under Repository
+contents and described in spec Section 2.1.
 
 Files carry `sframe_format` to say which shape they are. Files written before
 2026-08-22 have no such field and conform to neither profile; they are
@@ -41,6 +46,23 @@ files its 28 demos write all validate against the `instrument` profile, and
 every top-level field they carry is described here. `examples/` gains a real
 0.4.3 file and its responses. The schema text is otherwise unchanged from the
 2026-11-14 entry below.
+
+### Study bundle schemas, 2026-12-23 (v0.6-draft)
+
+- 4 schemas added for the JSON files surveyframe 0.6 writes: the study
+  bundle's manifest (`bundle.json`), its AI-disclosure ledger (`ai_log.json`)
+  and the review and pilot records.
+- The `.sframe` format is unchanged in 0.6 and so is the `instrument`
+  profile.
+- The bundle is separate from the `full` profile, which stays as it was. The
+  2 have other component names and other chains, so neither validates as the
+  other.
+- The validator reads the 4 new files. For a `bundle.json` it also recomputes
+  the chain and hashes the files beside it.
+- surveyframe 0.6 is not released. These schemas were checked against its
+  development version and can change before its release. `results.json`, the
+  results record that a bundle can hold, has no schema here, since its
+  contents differ by analysis method.
 
 ### Instrument profile changes, 2026-12-23 (v0.5-draft)
 
@@ -150,6 +172,9 @@ and the chain algorithm.
 |---|---|
 | `schema/sframe.schema.json` | The JSON Schema, `full` profile, `v0.1-draft` |
 | `schema/sframe-instrument.schema.json` | The JSON Schema, `instrument` profile, matches surveyframe 0.4.4 and the 0.5 development version |
+| `schema/sframe-bundle.schema.json` | The JSON Schema of a study bundle's `bundle.json`, for the unreleased surveyframe 0.6 |
+| `schema/sframe-ai-log.schema.json` | The JSON Schema of a bundle's `ai_log.json`, for the unreleased surveyframe 0.6 |
+| `schema/sframe-review.schema.json`, `schema/sframe-pilot.schema.json` | The JSON Schemas of the review and pilot records, for the unreleased surveyframe 0.6 |
 | `spec.Rmd` | Formal specification: fields, validation rules, chain algorithm, DDI/CodeMeta/PROV-O mappings |
 | `validator/validate_sframe.py` | Reference validator in Python (no R dependency) |
 | `examples/` | Example `.sframe`-shaped JSON at each lifecycle stage |

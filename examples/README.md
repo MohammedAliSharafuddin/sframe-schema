@@ -36,3 +36,25 @@ CSV. This pairing is the shape a consuming application reads.
 
 The other examples in this directory are hand-written illustrations of the
 `full` five-layer profile, which no implementation emits yet.
+
+## Study bundle (added 2026-12-23, for the unreleased surveyframe 0.6)
+
+`study_bundle_surveyframe_06/` is a folder written by the surveyframe 0.6
+development version's `sframe_bundle()` from the package's `two_group` demo,
+to be written again when 0.6 is released.
+
+| File | What it is |
+|---|---|
+| `bundle.json` | The manifest, signed with a key made for this example and not kept |
+| `instrument.sframe`, `responses.csv`, `results.json` | The demo, its responses and the results record of its plan |
+| `extras/review.json`, `extras/pilot.json` | A review and a pilot record |
+| `ai_log.json` | An AI-disclosure ledger with 1 entry |
+
+The review, the pilot and the ledger entry are **invented** to show the
+format. No review, pilot or translation took place, and `Example model 1` is
+no real tool. The hashes and the signature are genuine.
+
+Check the folder with
+`python3 validator/validate_sframe.py examples/study_bundle_surveyframe_06/bundle.json`.
+The files must keep their exact bytes, so `.gitattributes` stops git from
+changing their line endings.
