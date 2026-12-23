@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/MohammedAliSharafuddin/sframe-schema/schema/sframe-instrument.schema.json",
   "title": "sframe, instrument profile",
-  "description": "The implemented profile: the shape surveyframe's write_sframe() emits as of 0.4.3. This is Layer 1 (instrument) of the five-layer model in sframe.schema.json, serialised flat rather than nested under `layers`, plus the verification hash. A file conforming to this profile is a complete, verifiable instrument declaration. It is not a complete provenance chain: response, analysis/reporting and manifest layers arrive with surveyframe 0.6.",
+  "description": "The implemented profile: the shape surveyframe's write_sframe() emits as of 0.4.4. This is Layer 1 (instrument) of the five-layer model in sframe.schema.json, serialised flat rather than nested under `layers`, plus the verification hash. A file conforming to this profile is a complete, verifiable instrument declaration. It is not a complete provenance chain: it holds no response, analysis/reporting or manifest layer.",
   "type": "object",
   "required": ["sframe_format", "hash", "meta", "items"],
   "$defs": {
@@ -46,7 +46,7 @@
         "title": { "type": "string" },
         "version": { "type": ["string", "null"] },
         "description": { "type": ["string", "null"] },
-        "authors": { "type": ["array", "string", "null"], "description": "Author names, as 1 text or a list. From surveyframe 0.4.3 an entry may instead be an object with the name, an optional ORCID iD (16 digits in 4 groups, the last may be X) and an optional affiliation.", "items": { "anyOf": [ { "type": "string" }, { "type": "object", "required": ["name"], "additionalProperties": false, "properties": { "name": { "type": "string", "pattern": "\\S" }, "orcid": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$" }, "affiliation": { "type": "string", "pattern": "\\S" } } } ] } },
+        "authors": { "type": ["array", "string", "null"], "description": "Author names, as 1 text or a list. From surveyframe 0.4.3 an entry may instead be an object with the name, an optional ORCID iD (16 digits in 4 groups, the last may be X) and an optional affiliation. From surveyframe 0.4.4 an entry may also list the author's CRediT roles (Contributor Roles Taxonomy, ANSI/NISO Z39.104-2022).", "items": { "anyOf": [ { "type": "string" }, { "type": "object", "required": ["name"], "additionalProperties": false, "properties": { "name": { "type": "string", "pattern": "\\S" }, "orcid": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$" }, "affiliation": { "type": "string", "pattern": "\\S" }, "credit_roles": { "type": "array", "uniqueItems": true, "description": "What the author did, as CRediT role ids.", "items": { "enum": ["conceptualization", "data_curation", "formal_analysis", "funding_acquisition", "investigation", "methodology", "project_administration", "resources", "software", "supervision", "validation", "visualization", "writing_original_draft", "writing_review_editing"] } } } } ] } },
         "languages": { "type": ["array", "string", "null"], "items": { "type": "string" } },
         "validated": { "type": ["boolean", "null"] },
         "created_at": { "type": ["string", "null"] }
@@ -70,7 +70,18 @@
           "required": { "type": ["boolean", "null"] },
           "choice_set": { "type": ["string", "null"] },
           "reverse": { "type": ["boolean", "null"] },
-          "scale_id": { "type": ["string", "null"] }
+          "scale_id": { "type": ["string", "null"] },
+          "row_labels": {
+            "type": ["object", "array"],
+            "maxItems": 0,
+            "additionalProperties": { "type": "string" },
+            "description": "Optional (surveyframe 0.4.4), for a matrix item. The text shown for a row, keyed by the row as matrix_items names it, for example {\"reading\": \"Reading materials\"}. A row without a label shows its own name. The row's name, not its label, makes the response column <item id>__<row>, so language versions of 1 instrument store the same columns. Each key must name a row of the item, a check this schema cannot express and surveyframe's validate_sframe() makes. An array is allowed only when empty, which is how R writes an empty list."
+          },
+          "matrix_style": {
+            "type": ["string", "null"],
+            "enum": ["standard", "compact", null],
+            "description": "Optional (surveyframe 0.4.4), for a matrix item. How a survey page draws the item: standard gives a radio column per answer, compact a number button per answer. Null, which SurveyBuilder writes when the choice is cleared, or an absent field follows render.matrix_style."
+          }
         }
       }
     },
@@ -101,7 +112,7 @@
         "properties": {
           "id": { "type": "string" },
           "label": { "type": ["string", "null"] },
-          "items": { "type": "array", "items": { "type": "string" } },
+          "items": { "type": "array", "items": { "type": "string" }, "description": "Item ids. From surveyframe 0.4.4 a scale may also score rows of a matrix item, each named by its response column <item id>__<row>." },
           "method": { "type": ["string", "null"] },
           "min_valid": { "type": ["integer", "null"] }
         }
@@ -134,7 +145,16 @@
       }
     },
     "models": { "type": "array" },
-    "render": { "type": ["array", "object", "null"] },
+    "render": {
+      "type": ["array", "object", "null"],
+      "properties": {
+        "matrix_style": {
+          "type": ["string", "null"],
+          "enum": ["standard", "compact", null],
+          "description": "Optional (surveyframe 0.4.4). How a survey page draws every matrix item that sets no matrix_style of its own. Absent or null is standard."
+        }
+      }
+    },
     "designs": {
       "type": "array",
       "description": "Optional conjoint designs (surveyframe 0.4.0). Present only when the instrument declares at least one, so an instrument without them hashes as it did before the field existed."

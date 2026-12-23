@@ -30,9 +30,9 @@ INSTRUMENT_SCHEMA_PATH = SCHEMA_DIR / "sframe-instrument.schema.json"
 
 # Two conformance profiles, checked in order. "instrument" is what
 # surveyframe's write_sframe() emits today; "full" is the complete five-layer
-# provenance chain, whose later layers arrive with surveyframe 0.6. A file is
-# valid if it conforms to either. Reporting a flat pass/fail against the full
-# profile alone rejected every real file the reference implementation writes.
+# provenance chain, which no implementation writes yet. A file is valid if it
+# conforms to either. Reporting a flat pass/fail against the full profile
+# alone rejected every real file the reference implementation writes.
 PROFILES = [("instrument", INSTRUMENT_SCHEMA_PATH), ("full", SCHEMA_PATH)]
 LAYER_ORDER = ["instrument", "version", "response", "analysis_reporting", "verification_manifest"]
 

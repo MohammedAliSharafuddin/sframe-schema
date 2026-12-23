@@ -1,11 +1,11 @@
 ---
-title: "The .sframe Schema: Specification v0.3-draft"
+title: "The .sframe Schema: Specification v0.4-draft"
 author: "Mohammed Ali Sharafuddin"
 date: "2026-07-14"
 output: html_document
 ---
 
-**Status: v0.3-draft. Not a stable standard.** This document specifies the
+**Status: v0.4-draft. Not a stable standard.** This document specifies the
 `.sframe` JSON Schema and its Derivative Citation Model. It is
 language-agnostic: the schema and the algorithm below are implemented in R by
 the surveyframe package, but nothing in this specification requires R, and the
@@ -32,8 +32,8 @@ conformant if it satisfies either.
 
 | Profile | Schema file | Covers | Status |
 |---|---|---|---|
-| `instrument` | `schema/sframe-instrument.schema.json` | Layer 1 and the verification hash, serialised flat rather than nested under `layers` | implemented, surveyframe 0.4.0 |
-| `full` | `schema/sframe.schema.json` | The complete five-layer chain of Section 2 | target; layers 3 to 5 arrive with surveyframe 0.6 |
+| `instrument` | `schema/sframe-instrument.schema.json` | Layer 1 and the verification hash, serialised flat rather than nested under `layers` | implemented, surveyframe 0.4.0, extended for 0.4.3 and 0.4.4 |
+| `full` | `schema/sframe.schema.json` | The complete five-layer chain of Section 2 | target, written by no implementation yet |
 
 The profiles exist because the two were previously out of step. The reference
 validator passed this specification's own examples and rejected every real
@@ -90,6 +90,27 @@ object with a text `null`, a text `alternative` or both, or `null` when none
 was written. 2 rules sit outside JSON Schema and are checked by surveyframe's
 `validate_sframe()`: objective ids are unique, and a block names only an
 objective the study declares.
+
+### 1.4 Author roles and matrix rows (instrument profile)
+
+Added 2026-12-16 and 2026-12-23, for surveyframe 0.4.4. All 4 fields are
+optional, so an instrument without them hashes as it did before they existed.
+
+| Field | Shape | Rule |
+|---|---|---|
+| `meta.authors[].credit_roles` | array of strings | CRediT role ids, each once |
+| `items[].row_labels` | object of strings | For a matrix item. Each key names a row in `matrix_items` and its value is the text shown for that row. An empty array stands for no labels |
+| `items[].matrix_style` | string or null | `standard` or `compact`. Null or absent follows `render.matrix_style` |
+| `render.matrix_style` | string or null | `standard` or `compact`. Null or absent is `standard` |
+
+A matrix row is stored in the response column `<item id>__<row>`, where
+`<row>` is the name in `matrix_items`. `row_labels` changes only what a
+respondent reads, so 2 language versions of an instrument keep the same
+columns. A scale may score matrix rows, listing each by that column name in
+`scales[].items`.
+
+1 rule sits outside JSON Schema and is checked by surveyframe's
+`validate_sframe()`: each key of `row_labels` names a row of its item.
 
 ## 2. The five-layer chain
 
@@ -160,6 +181,8 @@ DDI Codebook/DDI-Lifecycle and CodeMeta crosswalk tools before 1.0.
 1. `sframe_schema_version` must match the schema version in use
    (`full` profile only; the `instrument` profile uses `sframe_format`).
 2. `meta.author[].orcid`, if present, must match the ORCID checksum pattern.
+   `meta.author[].credit_roles`, if present, must list CRediT role ids, each
+   once.
 3. Each present entry under `layers` must have `hash` matching `^[0-9a-f]{64}$`.
 4. Layer chaining: for any two adjacent present layers (in the fixed order
    instrument -> version -> response -> analysis_reporting ->
@@ -176,24 +199,29 @@ DDI Codebook/DDI-Lifecycle and CodeMeta crosswalk tools before 1.0.
 v0.2-draft, 2026-08-22. The `instrument` profile is validated against real
 output from surveyframe 0.4.0, replacing the synthetic examples the previous
 draft relied on. The `full` profile remains unvalidated against a real
-five-layer object, because layers 3 to 5 are not implemented; those arrive
-with surveyframe 0.6 (renumbered 2026-08-19 from the former 0.9).
+five-layer object, because no implementation writes one.
 
 v0.3-draft, 2026-11-04. The `instrument` profile gains the optional `study`
 field, the plan block `objective` and the `hypotheses` shape (Section 1.3),
 checked against real surveyframe 0.4.3 output. `sframe_format` stays `1.0`.
 
+v0.4-draft, 2026-12-16. An author entry may carry `credit_roles`, the
+author's CRediT roles (ANSI/NISO Z39.104-2022) as role ids. Extended
+2026-12-23 with `row_labels` and `matrix_style` for matrix items (Section
+1.4), checked against output from the surveyframe 0.4.4 development version.
+All are optional. `sframe_format` stays `1.0`.
+
 Version policy before 1.0: a draft may tighten the profile, so a file that
-met an earlier draft can fail a later one. This draft does so: `analysis_plan`
-entries must now be objects, and `hypotheses` must have the shape above.
-Every file surveyframe 0.4.3 writes meets it. From 1.0 the schema follows
-SemVer, and a change that rejects a file the previous version accepted is a
-major version.
+met an earlier draft can fail a later one. v0.3-draft did so:
+`analysis_plan` entries must be objects, and `hypotheses` must have the shape
+of Section 1.3. v0.4-draft does so for a `row_labels` or `matrix_style` of
+another shape than Section 1.4 gives. Every file surveyframe 0.4.3 writes
+meets both. From 1.0 the schema follows SemVer, and a change that rejects a
+file the previous version accepted is a major version.
 
 Before 1.0:
 
-- Validate the `full` profile against real surveyframe 0.6 output, not
-  synthetic examples.
+- Validate the `full` profile against real output, not synthetic examples.
 - Complete the DDI/CodeMeta/PROV-O crosswalk check in Section 4.
 - Register a FAIRsharing "Standard" record.
 - Freeze `sframe_schema_version` at `1.0`.

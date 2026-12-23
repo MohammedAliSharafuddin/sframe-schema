@@ -1,6 +1,6 @@
 # sframe-schema
 
-**Status: `v0.3-draft`, not stable. Do not treat as a frozen standard.**
+**Status: `v0.4-draft`, not stable. Do not treat as a frozen standard.**
 
 ## Conformance profiles (added 2026-08-22)
 
@@ -8,8 +8,8 @@ The schema defines two profiles. A file is valid if it conforms to either.
 
 | Profile | Schema | What it is | Status |
 |---|---|---|---|
-| `instrument` | `schema/sframe-instrument.schema.json` | Layer 1 plus the verification hash, serialised flat. What surveyframe's `write_sframe()` emits. | **implemented, CRAN 0.4.0, extended for 0.4.3** |
-| `full` | `schema/sframe.schema.json` | The complete five-layer provenance chain. | target, layers 3 to 5 land with surveyframe 0.6 |
+| `instrument` | `schema/sframe-instrument.schema.json` | Layer 1 plus the verification hash, serialised flat. What surveyframe's `write_sframe()` emits. | **implemented, CRAN 0.4.0, extended for 0.4.3 and 0.4.4** |
+| `full` | `schema/sframe.schema.json` | The complete five-layer provenance chain. | target, written by no implementation yet |
 
 The validator detects the profile from the object's own shape and reports
 which one it checked.
@@ -41,6 +41,37 @@ files its 28 demos write all validate against the `instrument` profile, and
 every top-level field they carry is described here. `examples/` gains a real
 0.4.3 file and its responses. The schema text is otherwise unchanged from the
 2026-11-14 entry below.
+
+### Instrument profile changes, 2026-12-23 (v0.4-draft)
+
+- `items[].row_labels` added, optional: the text shown for a matrix row,
+  keyed by the row as `matrix_items` names it. The row's name still makes
+  the response column, so language versions of 1 instrument store the same
+  columns.
+- `matrix_style` added, optional, on an item and in `render`: `standard` or
+  `compact`, the layout a survey page draws a matrix in. An item's own value
+  comes before the one in `render`.
+- `scales[].items` says that a scale may list a matrix row by its response
+  column, `<item id>__<row>`.
+- surveyframe 0.4.4, in development on this date, writes all 3. v0.3-draft
+  accepted them only because an item, a scale and `render` take extra keys.
+- The profile descriptions no longer say that layers 3 to 5 arrive with
+  surveyframe 0.6. No implementation writes the `full` profile.
+- No field became required. A file whose `row_labels` or `matrix_style` has
+  another shape now fails, and surveyframe 0.4.4 refuses to read one. Every
+  `.sframe` file tracked in surveyframe 0.4.3 and 0.4.4 validates as before.
+
+### Instrument profile changes, 2026-12-16 (v0.4-draft)
+
+- An author entry in `meta.authors` may carry `credit_roles`, optional: an
+  array of CRediT role ids (Contributor Roles Taxonomy, ANSI/NISO
+  Z39.104-2022), each once, from `conceptualization`, `data_curation`,
+  `formal_analysis`, `funding_acquisition`, `investigation`, `methodology`,
+  `project_administration`, `resources`, `software`, `supervision`,
+  `validation`, `visualization`, `writing_original_draft` and
+  `writing_review_editing`. Inside the hash, as the rest of `meta` is.
+  surveyframe 0.4.4 writes it.
+- No field became required, and no file valid under v0.3-draft fails.
 
 ### Instrument profile changes, 2026-11-14 (v0.3-draft)
 
@@ -107,7 +138,7 @@ and the chain algorithm.
 | Path | Purpose |
 |---|---|
 | `schema/sframe.schema.json` | The JSON Schema, `full` profile, `v0.1-draft` |
-| `schema/sframe-instrument.schema.json` | The JSON Schema, `instrument` profile, matches surveyframe 0.4.3 |
+| `schema/sframe-instrument.schema.json` | The JSON Schema, `instrument` profile, matches surveyframe 0.4.4 |
 | `spec.Rmd` | Formal specification: fields, validation rules, chain algorithm, DDI/CodeMeta/PROV-O mappings |
 | `validator/validate_sframe.py` | Reference validator in Python (no R dependency) |
 | `examples/` | Example `.sframe`-shaped JSON at each lifecycle stage |
@@ -116,9 +147,9 @@ and the chain algorithm.
 ## Relationship to surveyframe
 
 surveyframe validates instruments against this schema; this schema does not
-depend on surveyframe. The schema will not be declared stable (1.0) until
-surveyframe v0.9 ships the chained Layer 5 manifest hash this schema
-documents, and has been validated against real v0.9 output.
+depend on surveyframe. The schema will not be declared stable (1.0) until an
+implementation writes the chain it documents and the schema has been
+validated against that real output.
 
 ## Related work
 
