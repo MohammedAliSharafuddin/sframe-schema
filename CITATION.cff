@@ -38,4 +38,4 @@ references:
     authors:
       - family-names: Sharafuddin
         given-names: "Mohammed Ali"
-    notes: "Reference implementation. This schema documents surveyframe's .sframe object and is not a dependency of it. The instrument profile matches surveyframe 0.4.3 output."
+    notes: "Reference implementation. This schema documents surveyframe's .sframe object and is not a dependency of it. The instrument profile matches surveyframe 0.4.4 output."
