@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/MohammedAliSharafuddin/sframe-schema/schema/sframe-review.schema.json",
+  "title": "surveyframe review record",
+  "description": "DRAFT, for surveyframe 0.6, which is not released. 1 reviewer's verdict on 1 version of a questionnaire, as sframe_write_record() writes an sframe_review() record. The record is a file beside the .sframe file and can travel in a study bundle among its extras.",
+  "type": "object",
+  "required": ["record", "record_version", "instrument_hash", "instrument_version", "instrument_title", "reviewer", "recommendation", "date", "item_flags", "scale_flags", "comments"],
+  "properties": {
+    "record": { "const": "surveyframe review record" },
+    "record_version": { "const": 1 },
+    "instrument_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "The content hash of the questionnaire reviewed. A record is about a questionnaire only when this equals the questionnaire's own hash." },
+    "instrument_version": { "type": "string" },
+    "instrument_title": { "type": "string" },
+    "reviewer": { "type": "string", "pattern": "\\S", "description": "The reviewer, as they want to be named." },
+    "recommendation": { "enum": ["accept", "accept with changes", "revise and review again", "reject"] },
+    "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "item_flags": { "$ref": "#/$defs/flags", "description": "Reasons by item id. {} when no item was flagged. Each id is an item of the questionnaire, a check surveyframe makes." },
+    "scale_flags": { "$ref": "#/$defs/flags", "description": "Reasons by scale id. {} when no scale was flagged. Each id is a scale of the questionnaire, a check surveyframe makes." },
+    "comments": { "type": "string", "description": "General comments, empty when there are none." }
+  },
+  "$defs": {
+    "flags": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [ { "type": "string" }, { "type": "array", "minItems": 1, "items": { "type": "string" } } ]
+      }
+    }
+  }
+}

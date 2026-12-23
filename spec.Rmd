@@ -1,11 +1,11 @@
 ---
-title: "The .sframe Schema: Specification v0.4-draft"
+title: "The .sframe Schema: Specification v0.6-draft"
 author: "Mohammed Ali Sharafuddin"
 date: "2026-07-14"
 output: html_document
 ---
 
-**Status: v0.4-draft. Not a stable standard.** This document specifies the
+**Status: v0.6-draft. Not a stable standard.** This document specifies the
 `.sframe` JSON Schema and its Derivative Citation Model. It is
 language-agnostic: the schema and the algorithm below are implemented in R by
 the surveyframe package, but nothing in this specification requires R, and the
@@ -32,7 +32,7 @@ conformant if it satisfies either.
 
 | Profile | Schema file | Covers | Status |
 |---|---|---|---|
-| `instrument` | `schema/sframe-instrument.schema.json` | Layer 1 and the verification hash, serialised flat rather than nested under `layers` | implemented, surveyframe 0.4.0, extended for 0.4.3 and 0.4.4 |
+| `instrument` | `schema/sframe-instrument.schema.json` | Layer 1 and the verification hash, serialised flat rather than nested under `layers` | implemented, surveyframe 0.4.0, extended for 0.4.3 and 0.4.4, with the 1 field 0.5 adds |
 | `full` | `schema/sframe.schema.json` | The complete five-layer chain of Section 2 | target, written by no implementation yet |
 
 The profiles exist because the two were previously out of step. The reference
@@ -112,6 +112,30 @@ columns. A scale may score matrix rows, listing each by that column name in
 1 rule sits outside JSON Schema and is checked by surveyframe's
 `validate_sframe()`: each key of `row_labels` names a row of its item.
 
+### 1.5 Higher-order constructs (instrument profile)
+
+Added 2026-12-23, for surveyframe 0.5, which is not released. A construct in
+`models[].measurement.constructs` is measured by items, listed in `items`, or
+by other constructs of the same model, listed in `constructs`:
+
+```json
+{ "id": "experience", "mode": "composite", "items": [],
+  "constructs": ["content_quality", "satisfaction"] }
+```
+
+`constructs` holds 2 or more ids and is present only on a higher-order
+construct, so a model without one hashes as it did before the field existed.
+These rules sit outside JSON Schema and are checked by surveyframe's
+`validate_sframe()`:
+
+- each id names a construct of the same model
+- a construct lists items or constructs, never both
+- no construct is measured by itself, directly or through others
+- no structural path starts or ends at a lower-order construct
+- a `cfa` or `cb_sem` model needs 3 or more lower-order constructs and a
+  reflective higher-order construct
+- a `pls_sem` model takes 1 higher order
+
 ## 2. The five-layer chain
 
 | Layer | Name | What it covers | Hashed over |
@@ -137,6 +161,63 @@ information; this specification corrects that.
 
 An object with fewer than five layers present is still schema-valid. It is
 simply not fully citable (see `bibliographic.lifecycle_stage` below).
+
+### 2.1 The surveyframe study bundle
+
+Added 2026-12-23, for surveyframe 0.6, which is not released. This section
+describes its development version and can change before its release.
+
+A study bundle is a folder with a manifest, `bundle.json`
+(`schema/sframe-bundle.schema.json`). It is separate from the chain above: it
+has its own components, a chain of its own and no `layers`, and it conforms to
+neither profile of Section 1.1. The `.sframe` file inside it conforms to the
+`instrument` profile. No implementation writes the five-layer chain.
+
+| Order | Component | File | Present |
+|---|---|---|---|
+| 1 | `instrument` | `instrument.sframe` | always |
+| 2 | `responses` | `responses.<extension>` | always |
+| 3 | `results` | `results.json` | optional |
+| 4 | `report` | `report.<extension>` | optional |
+| 5 | `extras` | `extras/<name>`, any number, sorted by name | optional |
+| 6 | `ai_log` | `ai_log.json` | optional |
+
+Each component records the SHA-256 of its file's bytes in `sha256` and its
+step of the chain in `chain`. The algorithm is `chain-v1`:
+
+```
+step_0 = SHA256("sframe-manifest-genesis")
+step_n = SHA256(step_(n-1) || sha256 of component n)
+root   = the last step
+```
+
+Every value joined is lower-case hex text. An absent component is skipped, so
+a bundle made without a report and a bundle whose report was taken out have
+different roots.
+
+`responses` also records `data_sha256`, the hash of the data as R held them,
+and the name and hash of the exported file they came from, each null when
+unknown. Hashes of single rows are never written, since survey answers are
+easy to guess from a hash.
+
+A bundle may carry an Ed25519 `signature` over 3 lines of text: `root: `,
+`surveyframe: ` and `signed_at: `, each followed by its value. A signature
+shows which key signed the bundle. It does not show that the data are genuine,
+who holds the key or when the data were collected. Like the chain above, a
+bundle does not show when it was made.
+
+3 other files have schemas:
+
+| File | Schema | What it holds |
+|---|---|---|
+| `ai_log.json` | `schema/sframe-ai-log.schema.json` | 1 entry for each use of a generative AI tool, and the authors' declaration. An empty ledger states that none was used |
+| review record | `schema/sframe-review.schema.json` | 1 reviewer's recommendation on 1 version of an instrument, with the items and scales flagged |
+| pilot record | `schema/sframe-pilot.schema.json` | How many took part in a pilot and finished, the items that caused trouble and each scale's reliability |
+
+A review or pilot record names the instrument by its content hash, so it is
+about exactly 1 version. The records are files of their own and can travel in
+a bundle as extras. `results.json` has no schema here, since its contents
+differ by analysis method.
 
 ## 3. The Derivative Citation Model
 
@@ -211,6 +292,14 @@ author's CRediT roles (ANSI/NISO Z39.104-2022) as role ids. Extended
 1.4), checked against output from the surveyframe 0.4.4 development version.
 All are optional. `sframe_format` stays `1.0`.
 
+v0.5-draft, 2026-12-23. A model's construct may carry `constructs`, its
+lower-order constructs (Section 1.5), checked against output from the
+surveyframe 0.5 development version. Optional. `sframe_format` stays `1.0`.
+
+v0.6-draft, 2026-12-23. 4 schemas describe the study bundle and the records
+of surveyframe 0.6 (Section 2.1), checked against output from its development
+version. The `instrument` and `full` profiles are unchanged.
+
 Version policy before 1.0: a draft may tighten the profile, so a file that
 met an earlier draft can fail a later one. v0.3-draft did so:
 `analysis_plan` entries must be objects, and `hypotheses` must have the shape
@@ -222,6 +311,7 @@ file the previous version accepted is a major version.
 Before 1.0:
 
 - Validate the `full` profile against real output, not synthetic examples.
+- Check the bundle schemas against surveyframe 0.6 as released.
 - Complete the DDI/CodeMeta/PROV-O crosswalk check in Section 4.
 - Register a FAIRsharing "Standard" record.
 - Freeze `sframe_schema_version` at `1.0`.

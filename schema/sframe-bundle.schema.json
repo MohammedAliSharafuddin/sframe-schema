@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/MohammedAliSharafuddin/sframe-schema/schema/sframe-bundle.schema.json",
+  "title": "surveyframe study bundle manifest",
+  "description": "DRAFT, for surveyframe 0.6, which is not released. The bundle.json that sframe_bundle() writes in a study bundle: a folder with the questionnaire, the responses, the results record, the report, any extra files and the AI-disclosure ledger. The manifest lists each file with its SHA-256 and chains those hashes in a fixed order. This is not the full profile in sframe.schema.json, which has other components and another chain. See spec.Rmd Section 2.1.",
+  "type": "object",
+  "required": ["bundle", "bundle_version", "algorithm", "genesis", "created_at", "surveyframe", "order", "components", "root"],
+  "properties": {
+    "bundle": { "const": "surveyframe study bundle" },
+    "bundle_version": { "const": 1, "description": "Version of the manifest's structure." },
+    "algorithm": {
+      "const": "chain-v1",
+      "description": "How chain and root are computed. The chain starts from the SHA-256 of the text in genesis. Each step is the SHA-256 of the previous step followed by the component's sha256, both as lower-case hex text with nothing between them. A reader refuses any other value, since it cannot check a chain it does not know."
+    },
+    "genesis": { "const": "sframe-manifest-genesis" },
+    "created_at": { "$ref": "#/$defs/utc", "description": "When the bundle was made, by the clock of the computer that made it. It does not prove when." },
+    "surveyframe": { "type": "string", "pattern": "^[0-9]+([.-][0-9]+)+$", "description": "The version of the surveyframe package that wrote the bundle." },
+    "order": {
+      "const": ["instrument", "responses", "results", "report", "extras", "ai_log"],
+      "description": "The order components are chained in. A component that is absent is skipped."
+    },
+    "components": {
+      "type": "array",
+      "description": "The files, in the order of `order`, extras by file name. instrument and responses are always present. results, report and ai_log appear at most once and extras any number of times. This schema cannot express the order of the components after the first 2, which the chain covers.",
+      "minItems": 2,
+      "prefixItems": [ { "$ref": "#/$defs/instrument" }, { "$ref": "#/$defs/responses" } ],
+      "items": {
+        "type": "object",
+        "required": ["component"],
+        "properties": { "component": { "enum": ["results", "report", "extras", "ai_log"] } },
+        "allOf": [
+          { "if": { "properties": { "component": { "const": "results" } } }, "then": { "$ref": "#/$defs/results" } },
+          { "if": { "properties": { "component": { "const": "report" } } }, "then": { "$ref": "#/$defs/report" } },
+          { "if": { "properties": { "component": { "const": "extras" } } }, "then": { "$ref": "#/$defs/extras" } },
+          { "if": { "properties": { "component": { "const": "ai_log" } } }, "then": { "$ref": "#/$defs/ai_log" } }
+        ]
+      },
+      "allOf": [
+        { "contains": { "properties": { "component": { "const": "results" } }, "required": ["component"] }, "minContains": 0, "maxContains": 1 },
+        { "contains": { "properties": { "component": { "const": "report" } }, "required": ["component"] }, "minContains": 0, "maxContains": 1 },
+        { "contains": { "properties": { "component": { "const": "ai_log" } }, "required": ["component"] }, "minContains": 0, "maxContains": 1 }
+      ]
+    },
+    "root": { "$ref": "#/$defs/sha256", "description": "The chain value of the last component. It changes when any listed file, or their order, changes." },
+    "signature": {
+      "type": "object",
+      "description": "Present only when the bundle was signed. A signature shows which key signed the bundle. It does not show that the data are genuine, who holds the key or when the data were collected.",
+      "required": ["algorithm", "signed", "value", "public_key"],
+      "properties": {
+        "algorithm": { "const": "Ed25519" },
+        "signed": {
+          "type": "string",
+          "pattern": "^root: [0-9a-f]{64}\\nsurveyframe: [^\\n]+\\nsigned_at: [^\\n]+$",
+          "description": "The text the signature covers, on 3 lines: the root, the surveyframe version and the time. They equal root, surveyframe and created_at in this manifest, a check this schema cannot express and verify_bundle() makes."
+        },
+        "value": { "type": "string", "pattern": "^[A-Za-z0-9+/]{86}==$", "description": "The 64-byte signature, in base64." },
+        "public_key": { "type": "string", "pattern": "^-----BEGIN PUBLIC KEY-----", "description": "The signer's public key, in PEM form. A reader who knows the signer's key compares it with this one, since anyone can rebuild a bundle and sign it with a key of their own." }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "utc": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },
+    "file": {
+      "type": "object",
+      "required": ["component", "file", "sha256", "chain"],
+      "properties": {
+        "file": { "type": "string", "description": "Path of the file inside the bundle's folder." },
+        "sha256": { "$ref": "#/$defs/sha256", "description": "SHA-256 of the file's bytes." },
+        "chain": { "$ref": "#/$defs/sha256", "description": "The chain value after this file." }
+      }
+    },
+    "instrument": {
+      "$ref": "#/$defs/file",
+      "required": ["content_hash", "version"],
+      "properties": {
+        "component": { "const": "instrument" },
+        "file": { "const": "instrument.sframe", "description": "A file of the instrument profile, sframe-instrument.schema.json." },
+        "content_hash": { "$ref": "#/$defs/sha256", "description": "The instrument's own hash, taken over its content in the RFC 8785 form as hash.value in the .sframe file is." },
+        "version": { "type": "string", "description": "The instrument's version, empty when it has none." }
+      }
+    },
+    "responses": {
+      "$ref": "#/$defs/file",
+      "required": ["data_sha256", "export_file", "export_sha256"],
+      "properties": {
+        "component": { "const": "responses" },
+        "file": { "type": "string", "pattern": "^responses(\\.[^/\\\\]+)?$" },
+        "data_sha256": { "anyOf": [ { "$ref": "#/$defs/sha256" }, { "type": "null" } ], "description": "SHA-256 of the data as R held them. Null when the bundle was given a file and not a data frame. Hashes of single rows are never written, since survey answers are easy to guess from a hash." },
+        "export_file": { "type": ["string", "null"], "description": "Name of the exported file the data were read from, null when unknown." },
+        "export_sha256": { "anyOf": [ { "$ref": "#/$defs/sha256" }, { "type": "null" } ], "description": "SHA-256 of that exported file, null when unknown." }
+      }
+    },
+    "results": {
+      "$ref": "#/$defs/file",
+      "properties": { "component": { "const": "results" }, "file": { "const": "results.json" } }
+    },
+    "report": {
+      "$ref": "#/$defs/file",
+      "properties": { "component": { "const": "report" }, "file": { "type": "string", "pattern": "^report\\.[^/\\\\]*$" } }
+    },
+    "extras": {
+      "$ref": "#/$defs/file",
+      "properties": { "component": { "const": "extras" }, "file": { "type": "string", "pattern": "^extras/[^/\\\\]+$" } }
+    },
+    "ai_log": {
+      "$ref": "#/$defs/file",
+      "required": ["entries"],
+      "properties": {
+        "component": { "const": "ai_log" },
+        "file": { "const": "ai_log.json", "description": "A file of sframe-ai-log.schema.json." },
+        "entries": { "type": "integer", "minimum": 0, "description": "How many uses the ledger records." }
+      }
+    }
+  }
+}

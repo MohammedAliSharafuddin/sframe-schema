@@ -9,6 +9,10 @@ ecosystem it originates from. Requires: jsonschema (pip install jsonschema).
 Usage:
     python validate_sframe.py <path-to-sframe.json>
 
+It also takes the JSON files of a surveyframe 0.6 study bundle (bundle.json,
+ai_log.json and review or pilot records). For a bundle.json it recomputes the
+chain and hashes each listed file beside it. It does not check a signature.
+
 Exit code 0 on schema-valid input, 1 otherwise. Chain-integrity checks (layer
 ordering, hash linkage) are reported separately from schema validity, since
 an object can be schema-valid with an incomplete chain (fewer than five
@@ -16,6 +20,7 @@ layers present) without being invalid.
 """
 
 import sys
+import hashlib
 import json
 import pathlib
 
@@ -34,6 +39,15 @@ INSTRUMENT_SCHEMA_PATH = SCHEMA_DIR / "sframe-instrument.schema.json"
 # conforms to either. Reporting a flat pass/fail against the full profile
 # alone rejected every real file the reference implementation writes.
 PROFILES = [("instrument", INSTRUMENT_SCHEMA_PATH), ("full", SCHEMA_PATH)]
+
+# The JSON files surveyframe 0.6 writes beside or around a .sframe file, each
+# told by the first field it names itself in.
+RECORDS = {
+    ("bundle", "surveyframe study bundle"): "sframe-bundle.schema.json",
+    ("record", "surveyframe review record"): "sframe-review.schema.json",
+    ("record", "surveyframe pilot record"): "sframe-pilot.schema.json",
+    ("ledger", "surveyframe AI-disclosure ledger"): "sframe-ai-log.schema.json",
+}
 LAYER_ORDER = ["instrument", "version", "response", "analysis_reporting", "verification_manifest"]
 
 
@@ -52,7 +66,7 @@ def detect_profile(instance):
 
 def validate_schema(instance, schema):
     validator = jsonschema.Draft202012Validator(schema)
-    errors = sorted(validator.iter_errors(instance), key=lambda e: e.path)
+    errors = sorted(validator.iter_errors(instance), key=lambda e: [str(p) for p in e.path])
     return errors
 
 
@@ -75,6 +89,58 @@ def check_chain(instance):
     return status
 
 
+def detect_record(instance):
+    """The name and schema of a surveyframe 0.6 file, or None for a .sframe."""
+    for (field, name), schema in RECORDS.items():
+        if isinstance(instance, dict) and instance.get(field) == name:
+            return name, SCHEMA_DIR / schema
+    return None
+
+
+def sha256_hex(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def check_bundle(instance, folder):
+    """Problems in a schema-valid bundle: component order, chain and files."""
+    problems = []
+    components = instance["components"]
+    places = [instance["order"].index(c["component"]) for c in components]
+    if places != sorted(places):
+        problems.append("the components are out of order")
+    step = sha256_hex(instance["genesis"].encode("utf-8"))
+    for c in components:
+        step = sha256_hex((step + c["sha256"]).encode("ascii"))
+        if c["chain"] != step:
+            problems.append(f"{c['file']}: its chain value does not match")
+        path = folder / c["file"]
+        if not path.is_file():
+            problems.append(f"{c['file']}: the file is missing")
+        elif sha256_hex(path.read_bytes()) != c["sha256"]:
+            problems.append(f"{c['file']}: the file has changed since the bundle was made")
+    if instance["root"] != step:
+        problems.append("root does not match the chain")
+    return problems
+
+
+def report_record(instance, target, name, path):
+    errors = validate_schema(instance, load_schema(path))
+    if errors:
+        print(f"SCHEMA INVALID ({name}): {target}")
+        for e in errors:
+            print(f"  - {'.'.join(str(p) for p in e.path)}: {e.message}")
+        return 1
+    print(f"SCHEMA VALID ({name}): {target}")
+    if name != "surveyframe study bundle":
+        return 0
+    problems = check_bundle(instance, target.parent)
+    for p in problems:
+        print(f"  - {p}")
+    print("BUNDLE INTEGRITY: " + ("FAILED" if problems else "every listed file and the chain match"))
+    print("Signature: " + ("present, not checked here" if "signature" in instance else "none"))
+    return 1 if problems else 0
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -82,6 +148,10 @@ def main():
     target = pathlib.Path(sys.argv[1])
     with open(target, "r", encoding="utf-8") as f:
         instance = json.load(f)
+
+    record = detect_record(instance)
+    if record:
+        sys.exit(report_record(instance, target, *record))
 
     profile = detect_profile(instance)
     path = dict(PROFILES)[profile]
